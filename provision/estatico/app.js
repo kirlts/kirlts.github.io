@@ -57,6 +57,21 @@ document.addEventListener('change', (ev) => {
   if (ev.target.matches('[data-enviar]')) ev.target.form.submit();
 });
 
+// Plan: el botón dice cuántos elementos aplica. Flatpak y VS Code (data-elegir) exigen marcar al menos uno.
+function contarPlan(f) {
+  const b = document.querySelector(`button[form="${f.id}"]`);
+  if (!b || b.dataset.corriendo) return;
+  if (b.dataset.bloqueado === undefined) b.dataset.bloqueado = b.disabled ? '1' : '';
+  const n = [...f.elements].filter((x) => x.type === 'checkbox' && x.checked).length;
+  const elegir = 'elegir' in f.dataset;
+  b.textContent = n ? `Aplicar ${n}` : (elegir ? 'Aplicar selección' : 'Aplicar todo');
+  b.disabled = !!b.dataset.bloqueado || (elegir && !n);
+}
+const contarPlanes = () => document.querySelectorAll('form[data-plan]').forEach(contarPlan);
+document.addEventListener('change', (ev) => {
+  if (ev.target.type === 'checkbox' && ev.target.form && ev.target.form.matches('[data-plan]')) contarPlan(ev.target.form);
+});
+
 const principal = () => document.getElementById('principal');
 
 // Reemplaza el contenido por el que el servidor arme para esa dirección, sin recargar.
@@ -73,6 +88,7 @@ async function refrescar(url, reemplazar) {
   const titulo = r.headers.get('X-Titulo');
   if (titulo) document.title = decodeURIComponent(titulo) + ' · Provision';
   if (reemplazar) history.replaceState(null, '', reemplazar);
+  contarPlanes();
   conectar();
 }
 
@@ -128,6 +144,7 @@ function conectar() {
       x.disabled = false; x.removeAttribute('data-corriendo');
       if (x.dataset.texto) x.textContent = x.dataset.texto;
     });
+    contarPlanes();
     if (d.orden === 'drive-listar' && d.estado === 'hecho') {
       const q = new URLSearchParams(location.search);
       q.set('origen', d.args[0]);
@@ -361,6 +378,7 @@ if (document.documentElement.classList.contains('encendido')) {
 }
 
 rotular();
+contarPlanes();
 conectar();
 
 // Última línea: si se llegó hasta aquí, todo lo de arriba corrió (lo mira el <head>, ver CABEZA_JS en app.py).
