@@ -92,6 +92,21 @@ async function refrescar(url, reemplazar) {
   conectar();
 }
 
+// Una pantalla que cambia sola (Computador en la nube) trae data-refrescar, en segundos. Con la confirmación
+// abierta o un control enfocado no se reemplaza, para no cerrarla bajo el dedo.
+let reloj = null;
+function programarRefresco() {
+  clearTimeout(reloj);
+  const s = Number(principal().dataset.refrescar);
+  if (!s) return;
+  reloj = setTimeout(async () => {
+    if (!document.hidden && !principal().querySelector('details[open], select:focus, button:focus')) {
+      await refrescar().catch(() => {});
+    }
+    programarRefresco();
+  }, s * 1000);
+}
+
 // ── eventos ───────────────────────────────────────────────────────────────────
 let fuente = null;
 let temas = '';
@@ -380,6 +395,7 @@ if (document.documentElement.classList.contains('encendido')) {
 rotular();
 contarPlanes();
 conectar();
+programarRefresco();
 
 // Última línea: si se llegó hasta aquí, todo lo de arriba corrió (lo mira el <head>, ver CABEZA_JS en app.py).
 window.provisionListo = true;

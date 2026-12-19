@@ -154,7 +154,7 @@ h3 { font-family: var(--rotulo); font-weight: 400; font-size: 1rem; color: var(-
 html.js .barra:not(.menu-abierto) nav { display: none; }
 .barra nav a {
   display: flex; align-items: center; min-height: var(--toque); padding: 0 .6rem;
-  font-family: var(--rotulo); font-size: 1rem; color: var(--tenue); text-decoration: none; white-space: nowrap;
+  font-family: var(--rotulo); font-size: 1rem; color: var(--tenue); text-decoration: none; line-height: 1.25;
 }
 .barra nav a::before { content: "  "; white-space: pre; }
 .barra nav a:hover { color: var(--texto-fuerte); }
@@ -183,7 +183,7 @@ button.efectos[aria-pressed="false"]::before { content: "[ ] "; }
     padding-inline: max(var(--lado), calc((100% - var(--ancho)) / 2 + var(--lado)));
   }
   .barra nav, html.js .barra:not(.menu-abierto) nav { display: flex; border-top: 0; order: 1; }
-  .barra nav a { padding: 0 .4rem; font-size: .95rem; }
+  .barra nav a { padding: 0 .4rem; font-size: .95rem; white-space: nowrap; }
   .barra a.emergencia { white-space: nowrap; }
   .marca { letter-spacing: .24em; }
   .barra nav a::before { content: none; }
@@ -327,6 +327,16 @@ a.emergencia:hover, a.emergencia:focus-visible, a.emergencia[aria-current] { bac
 .linea-aviso::before { content: "▲ "; }
 .linea-error { color: var(--rojo); font-size: .92rem; margin: .4rem 0; }
 .linea-error::before { content: "✕ "; }
+
+/* ── computador en la nube: tamaño, encender y apagar con confirmación ─────── */
+.nube-encender .filtros label { max-width: 100%; }
+.nube-encender select { max-width: 100%; }
+.nube-encender + .meta { margin-top: .8rem; }
+details.confirmar { margin: 1.4rem 0 .6rem; }
+details.confirmar > summary { list-style: none; }
+details.confirmar > summary::-webkit-details-marker { display: none; }
+details.confirmar p { color: var(--ambar); font-family: var(--rotulo); }
+button.peligro, button.secundaria.peligro:not(:hover):not(:focus-visible) { color: var(--rojo); }
 
 /* ── bloque de comando: un toque lo copia ──────────────────────────────────── */
 .cmd {
